@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexPlay — Kho game</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Mulish:wght@600;700;800&family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page-wrapper">
+
+    <!-- Header dùng chung -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="header-left">
+          <a href="TrangChu.html" class="logo-link">
+            <svg class="logo-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="28" height="28" rx="8" stroke="currentColor" stroke-width="2.5"></rect>
+              <path d="M12 10.5L22 16L12 21.5V10.5Z" fill="currentColor"></path>
+            </svg>
+            <span>NexPlay</span>
+          </a>
+
+          <nav class="main-nav" aria-label="Điều hướng chính">
+            <a href="TrangChu.html" class="nav-link">Trang chủ</a>
+            <a href="KhoGame.html" class="nav-link active">Kho game</a>
+
+            <div class="dropdown" id="genre-dropdown-wrapper">
+              <button type="button" id="genre-dropdown-btn" class="nav-link" aria-expanded="false" aria-haspopup="true">
+                <span>Thể loại</span>
+                <span class="material-symbols-outlined">expand_more</span>
+              </button>
+              <div id="genre-dropdown-menu" class="dropdown-menu" hidden role="menu">
+                <a href="KhoGame.html?genre=shooter" class="dropdown-item" role="menuitem">Bắn súng (Shooter)</a>
+                <a href="KhoGame.html?genre=mmorpg" class="dropdown-item" role="menuitem">MMORPG</a>
+                <a href="KhoGame.html?genre=rpg" class="dropdown-item" role="menuitem">Nhập vai (ARPG)</a>
+                <a href="KhoGame.html?genre=strategy" class="dropdown-item" role="menuitem">Chiến thuật (Strategy)</a>
+                <a href="KhoGame.html?genre=moba" class="dropdown-item" role="menuitem">MOBA</a>
+                <a href="KhoGame.html?genre=racing" class="dropdown-item" role="menuitem">Đua xe (Racing)</a>
+              </div>
+            </div>
+
+            <a href="#footer" class="nav-link">Liên hệ</a>
+          </nav>
+        </div>
+
+        <div class="header-actions">
+          <form class="header-search" role="search" action="KhoGame.html">
+            <input type="search" name="q" placeholder="Tìm tên game..." aria-label="Tìm kiếm tựa game">
+            <button type="submit" aria-label="Tìm kiếm">
+              <span class="material-symbols-outlined">search</span>
+            </button>
+          </form>
+
+          <a href="YeuThich.html" class="btn btn-secondary">
+            <span class="material-symbols-outlined" style="color: var(--neon-purple); font-variation-settings: 'FILL' 1;">favorite</span>
+            <span>Yêu thích</span>
+            <span class="count-pill js-fav-count">0</span>
+          </a>
+
+          <div class="dropdown" id="account-menu-wrapper">
+            <button type="button" id="account-menu-btn" class="btn btn-primary" aria-expanded="false" aria-haspopup="true">
+              <span class="material-symbols-outlined">account_circle</span>
+              <span id="account-btn-label">Tài khoản</span>
+              <span class="material-symbols-outlined">expand_more</span>
+            </button>
+
+            <div id="account-dropdown-menu" class="dropdown-menu right" hidden role="menu">
+              <div class="dropdown-header">
+                <p id="account-status-name" class="dropdown-header-name">Chưa đăng nhập</p>
+                <p id="account-status-sub" class="dropdown-header-sub">Đăng nhập để đồng bộ yêu thích</p>
+              </div>
+              <a href="YeuThich.html" class="dropdown-item" role="menuitem">
+                <span>Game đã lưu</span>
+                <span class="count-pill js-fav-count">0</span>
+              </a>
+              <button type="button" id="open-auth-modal" class="dropdown-item" role="menuitem">Đăng nhập / Đăng ký</button>
+              <button type="button" id="logout-btn" class="dropdown-item danger" hidden role="menuitem">Đăng xuất</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="container main-content" style="gap: 32px;">
+
+      <div>
+        <h1 class="section-title">Kho game FreeToGame</h1>
+        <p id="results-count" class="section-subtitle">Đang tải danh sách game...</p>
+      </div>
+
+      <!-- Thanh tìm kiếm, lọc thể loại & sắp xếp -->
+      <section class="filter-box" aria-label="Bộ lọc kho game">
+        <div class="filter-top-row">
+          <div class="catalog-search-box">
+            <span class="material-symbols-outlined" style="color: var(--silver-gray);">search</span>
+            <input id="catalog-search" type="search" placeholder="Tìm theo tên game (ví dụ: Valorant, Genshin, Lost Ark)..." aria-label="Tìm game theo tên">
+          </div>
+
+          <div class="sort-box">
+            <label for="catalog-sort">Sắp xếp:</label>
+            <select id="catalog-sort">
+              <option value="popular">Phổ biến nhất</option>
+              <option value="newest">Mới nhất</option>
+              <option value="az">Tên A - Z</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pill-group" role="group" aria-label="Lọc theo thể loại">
+          <button type="button" class="filter-pill active" data-genre="all">Tất cả</button>
+          <button type="button" class="filter-pill" data-genre="shooter">Bắn súng</button>
+          <button type="button" class="filter-pill" data-genre="mmorpg">MMORPG</button>
+          <button type="button" class="filter-pill" data-genre="rpg">Nhập vai</button>
+          <button type="button" class="filter-pill" data-genre="strategy">Chiến thuật</button>
+          <button type="button" class="filter-pill" data-genre="moba">MOBA</button>
+          <button type="button" class="filter-pill" data-genre="racing">Đua xe</button>
+          <button type="button" class="filter-pill" data-genre="sports">Thể thao</button>
+        </div>
+      </section>
+
+      <!-- Lưới danh sách game -->
+      <section aria-label="Danh sách game">
+        <div id="catalog-grid" class="game-grid"></div>
+      </section>
+
+      <!-- Phân trang -->
+      <nav id="pagination" class="pagination" aria-label="Phân trang kho game"></nav>
+
+    </main>
+
+    <!-- Footer dùng chung -->
+    <footer id="footer" class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-col">
+          <div class="logo-link">
+            <svg class="logo-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="28" height="28" rx="8" stroke="currentColor" stroke-width="2.5"></rect>
+              <path d="M12 10.5L22 16L12 21.5V10.5Z" fill="currentColor"></path>
+            </svg>
+            <span>NexPlay</span>
+          </div>
+          <p class="footer-text">
+            Cổng thông tin khám phá và tra cứu game miễn phí, hỗ trợ tìm kiếm nhanh, lọc thể loại và xem cấu hình chi tiết.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-heading">Liên kết nhanh</h3>
+          <ul class="footer-links">
+            <li><a href="TrangChu.html">Trang chủ</a></li>
+            <li><a href="KhoGame.html">Kho game</a></li>
+            <li><a href="KhoGame.html?genre=shooter">Thể loại Bắn súng</a></li>
+            <li><a href="KhoGame.html?genre=rpg">Thể loại Nhập vai</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-heading">Thông tin liên hệ</h3>
+          <ul class="footer-links">
+            <li>Người thực hiện: Sinh viên kỳ cục</li>
+            <li><a href="mailto:26T1080006@husc.edu.vn">Email: 26T1080006@husc.edu.vn</a></li>
+            <li><a href="https://www.freetogame.com/api-doc" target="_blank" rel="noopener noreferrer">API: FreeToGame Database</a></li>
+            <li>© 2026 NexPlay. Nguồn dữ liệu: FreeToGame Video Games API.</li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Modal Đăng nhập / Đăng ký -->
+    <dialog id="auth-modal" class="auth-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-auth-title" class="modal-title">Đăng nhập NexPlay</h2>
+          <p class="section-subtitle">Lưu danh sách game yêu thích của bạn.</p>
+        </div>
+        <button type="button" id="close-auth-modal" class="modal-close" aria-label="Đóng hộp thoại">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="modal-tabs">
+        <button type="button" id="tab-login" class="filter-pill active">Đăng nhập</button>
+        <button type="button" id="tab-register" class="filter-pill">Đăng ký</button>
+      </div>
+
+      <form id="auth-form">
+        <div class="form-group">
+          <label for="auth-email">Email</label>
+          <input id="auth-email" type="email" required placeholder="sinhvien@nexplay.edu.vn">
+        </div>
+        <div class="form-group">
+          <label for="auth-password">Mật khẩu</label>
+          <input id="auth-password" type="password" required placeholder="••••••••">
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="cancel-auth-modal" class="btn btn-secondary">Hủy</button>
+          <button type="submit" id="submit-auth-btn" class="btn btn-primary">Đăng nhập</button>
+        </div>
+      </form>
+    </dialog>
+
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    let activeGenre = params.get("genre") || "all";
+    let currentPage = 1;
+    const perPage = 12;
+    let allGames = [];
+
+    const searchInput = document.getElementById("catalog-search");
+    const sortSelect = document.getElementById("catalog-sort");
+    const genreBtns = document.querySelectorAll(".filter-pill[data-genre]");
+
+    if (params.get("q")) {
+      searchInput.value = params.get("q");
+    }
+
+    function updateActivePill() {
+      genreBtns.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.genre === activeGenre);
+      });
+    }
+
+    function renderCatalog() {
+      const q = searchInput.value.trim().toLowerCase();
+      const sortBy = sortSelect.value;
+
+      let filtered = allGames.filter((g) => {
+        const matchGenre = activeGenre === "all" || getGenreKey(g.genre) === activeGenre;
+        const matchQuery = !q || g.title.toLowerCase().includes(q);
+        return matchGenre && matchQuery;
+      });
+
+      if (sortBy === "newest") {
+        filtered = [...filtered].sort((a, b) => (b.release_date || "").localeCompare(a.release_date || ""));
+      } else if (sortBy === "az") {
+        filtered = [...filtered].sort((a, b) => a.title.localeCompare(b.title));
+      }
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+      if (currentPage > totalPages) currentPage = 1;
+
+      const start = (currentPage - 1) * perPage;
+      const pageItems = filtered.slice(start, start + perPage);
+
+      document.getElementById("results-count").textContent =
+        `Hiển thị ${pageItems.length} / ${filtered.length} tựa game (Trang ${currentPage} / ${totalPages})`;
+
+      const grid = document.getElementById("catalog-grid");
+      if (pageItems.length === 0) {
+        grid.innerHTML = '<p style="color: var(--silver-gray);">Không tìm thấy tựa game phù hợp.</p>';
+      } else {
+        grid.innerHTML = pageItems.map((g) => createGameCardHTML(g)).join("");
+      }
+
+      renderPagination(totalPages);
+    }
+
+    function renderPagination(totalPages) {
+      const nav = document.getElementById("pagination");
+      if (totalPages <= 1) {
+        nav.innerHTML = "";
+        return;
+      }
+
+      let html = `<button type="button" class="page-btn" ${currentPage === 1 ? "disabled" : ""} onclick="goPage(${currentPage - 1})">
+        <span class="material-symbols-outlined">chevron_left</span> Trước
+      </button>`;
+
+      const maxShow = Math.min(totalPages, 5);
+      for (let i = 1; i <= maxShow; i++) {
+        html += `<button type="button" class="page-btn ${i === currentPage ? "active" : ""}" onclick="goPage(${i})">${i}</button>`;
+      }
+
+      html += `<button type="button" class="page-btn" ${currentPage === totalPages ? "disabled" : ""} onclick="goPage(${currentPage + 1})">
+        Sau <span class="material-symbols-outlined">chevron_right</span>
+      </button>`;
+
+      nav.innerHTML = html;
+    }
+
+    window.goPage = function (page) {
+      currentPage = page;
+      renderCatalog();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    genreBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeGenre = btn.dataset.genre;
+        currentPage = 1;
+        updateActivePill();
+        renderCatalog();
+      });
+    });
+
+    searchInput.addEventListener("input", () => {
+      currentPage = 1;
+      renderCatalog();
+    });
+
+    sortSelect.addEventListener("change", () => {
+      currentPage = 1;
+      renderCatalog();
+    });
+
+    updateActivePill();
+    fetchAllGames().then((games) => {
+      allGames = games;
+      renderCatalog();
+    });
+  </script>
+</body>
+</html>
